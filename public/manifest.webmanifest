@@ -1,0 +1,21 @@
+{
+  "id": "/?source=pwa",
+  "name": "All Our Love — 25 Days of Us",
+  "short_name": "All Our Love",
+  "description": "A spouse-to-spouse 25 Days of Christmas Advent love story, daily prompts, and printable keepsake book.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1a0f14",
+  "theme_color": "#7f1d2d",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    {
+      "src": "/assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
