@@ -26,6 +26,7 @@ import {
 import { getDeviceCalendarSnapshot } from './utils/temporal';
 import { parseUrlOverrides } from './utils/urlParams';
 import { Header } from './components/Header';
+import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { AdventJourney } from './components/AdventJourney';
 import { GiftStudio } from './components/GiftStudio';
 import { GiftExchange } from './components/GiftExchange';
@@ -54,6 +55,7 @@ export const App: React.FC = () => {
 
   // UI modals & preferences
   const [muted, setMuted] = useState(false);
+  const [snowPaused, setSnowPaused] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isSwitchGiftModalOpen, setIsSwitchGiftModalOpen] = useState(false);
 
@@ -241,11 +243,15 @@ export const App: React.FC = () => {
 
   return (
     <div className="aol-app-shell">
+      <SnowfallOverlay paused={snowPaused} />
+
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         muted={muted}
         onToggleMute={() => setMuted((m) => !m)}
+        snowPaused={snowPaused}
+        onToggleSnow={() => setSnowPaused((p) => !p)}
         onOpenHelp={() => setIsHelpOpen(true)}
         hasActiveGift={Boolean(unlockedRecord)}
         onSwitchGift={() => setIsSwitchGiftModalOpen(true)}

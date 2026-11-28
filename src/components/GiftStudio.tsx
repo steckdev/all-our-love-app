@@ -306,11 +306,17 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
         <div className="card-surface compact-author-bar">
           <div className="compact-author-top">
             <div className="compact-author-names">
-              <strong>
-                {draft.senderName || 'You'} → {draft.recipientName || 'Your Spouse'}
-              </strong>
+              <div className="mini-couple-bridge">
+                <strong>{draft.senderName || 'You'}</strong>
+                <span className="mini-heart-connector" aria-hidden="true">
+                  <span className="mini-connector-line" />
+                  <Heart size={12} fill="currentColor" />
+                  <span className="mini-connector-line" />
+                </span>
+                <strong>{draft.recipientName || 'Your Spouse'}</strong>
+              </div>
               <span className="author-progress-pill">
-                <Heart size={12} fill="currentColor" /> {completedDaysCount} of 24 Written
+                {completedDaysCount} of 24 Written
               </span>
             </div>
 
@@ -356,7 +362,11 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
           BITE-SIZED CHAPTER + 6-DAY STEPPER (Not 25 boxes at once!)
           ======================================================= */}
       <div ref={stepperTopRef} className="card-surface focused-nav-card">
-        <div className="chapter-tabs-strip" role="tablist" aria-label="Chapters">
+        <div
+          className="chapter-tabs-strip connected-pill-track"
+          role="tablist"
+          aria-label="Chapters"
+        >
           {CHAPTERS.map((ch, idx) => {
             const [start, end] = ch.dayRange;
             const isChActive = selectedSlot >= start && selectedSlot <= end;
@@ -387,9 +397,13 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
           </button>
         </div>
 
-        {/* Only the 6 days of the current Chapter */}
+        {/* Only the 6 days of the current Chapter, visually linked by a glowing thread */}
         {selectedSlot <= 24 && (
-          <div className="six-day-ribbon" role="tablist" aria-label="Days in chapter">
+          <div
+            className="six-day-ribbon connected-pill-track"
+            role="tablist"
+            aria-label="Days in chapter"
+          >
             {chapterDaysSlice.map((d) => {
               const filled = isDayWritten(d);
               const hasPhoto = Boolean(d.photoJpegDataUrl);

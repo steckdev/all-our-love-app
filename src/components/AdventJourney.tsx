@@ -40,16 +40,23 @@ interface AdventJourneyProps {
   muted: boolean;
 }
 
-const PATH_OFFSETS = [0, -40, -60, -28, 26, 58, 38, -16];
+// Deterministic stage coordinates so the curved SVG connection ribbon passes cleanly through every ornament center!
+const STAGE_WIDTH = 336;
+const NODE_STEP_Y = 104;
+const STAGE_TOP_PAD = 54;
+const NODE_X_OFFSETS = [0, -34, 24, -28, 30, -14];
 
-const AMBIENT_SNOWFLAKES = [
-  { left: '8%', delay: '0s', duration: '14s', size: 6 },
-  { left: '24%', delay: '3.5s', duration: '17s', size: 5 },
-  { left: '42%', delay: '1.2s', duration: '15s', size: 7 },
-  { left: '61%', delay: '4.8s', duration: '18s', size: 5 },
-  { left: '79%', delay: '2.1s', duration: '16s', size: 6 },
-  { left: '92%', delay: '5.4s', duration: '15s', size: 5 },
-];
+function buildSmoothCurve(points: Array<{ x: number; y: number }>): string {
+  if (points.length === 0) return '';
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    const midY = (p0.y + p1.y) / 2;
+    d += ` C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
 
 export const AdventJourney: React.FC<AdventJourneyProps> = ({
   studioDraft,
@@ -102,24 +109,11 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
   // PRE-DECEMBER WRAPPING & PARTNER SETUP SEASON (Or No Gift Opened Yet)
   // =========================================================================
   if (!unlockedRecord || !summary || isPreDecember) {
+    const senderLabel = studioDraft.senderName.trim() || 'You';
+    const recipientLabel = studioDraft.recipientName.trim() || 'Your Spouse';
+
     return (
       <section className="page-container" aria-label="Prepare Your 24 Days of Love">
-        <div className="ambient-snow-layer" aria-hidden="true">
-          {AMBIENT_SNOWFLAKES.map((flake, idx) => (
-            <span
-              key={idx}
-              className="ambient-flake"
-              style={{
-                left: flake.left,
-                width: `${flake.size}px`,
-                height: `${flake.size}px`,
-                animationDelay: flake.delay,
-                animationDuration: flake.duration,
-              }}
-            />
-          ))}
-        </div>
-
         <div className="hero-welcome-card card-surface">
           <div className="hero-artwork-frame">
             <img
@@ -137,14 +131,25 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
                   : 'Couples Christmas Tradition'}
               </span>
               <h2 className="hero-display-title">
-                {isPreDecember
-                  ? 'Wrap 24 Days of Love'
-                  : 'Keep Dating Your Spouse'}
+                {isPreDecember ? 'Wrap 24 Days of Love' : 'Keep Dating Your Spouse'}
               </h2>
             </div>
           </div>
 
           <div className="hero-welcome-body">
+            {/* Visual Couple Heart-Thread Pill */}
+            <div className="couple-connection-pill" aria-label="Connected couple journey">
+              <span className="couple-endpoint">{senderLabel}</span>
+              <span className="couple-thread-line" aria-hidden="true">
+                <span className="thread-glow-bar" />
+                <span className="thread-heart-orb">
+                  <Heart size={13} fill="currentColor" />
+                </span>
+                <span className="thread-glow-bar" />
+              </span>
+              <span className="couple-endpoint">{recipientLabel}</span>
+            </div>
+
             {unlockedRecord && isPreDecember && (
               <div className="tucked-under-tree-card">
                 <img src="/assets/wax-seal-crest.png" alt="" className="wax-seal-thumb" />
@@ -167,8 +172,8 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
               <strong>Keepsake Book</strong> on Christmas Eve.
             </p>
 
-            {/* Compact, Action-First 3-Step List */}
-            <div className="prep-journey-cards">
+            {/* Visually Connected 3-Step Timeline */}
+            <div className="prep-journey-cards connected-steps-timeline">
               <div className="prep-compact-row">
                 <span className="step-badge">1</span>
                 <div className="prep-row-copy">
@@ -241,7 +246,7 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
   }
 
   // =========================================================================
-  // DECEMBER 1 – DECEMBER 25+ UNWRAPPING JOURNEY
+  // DECEMBER 1 – DECEMBER 25+ CONNECTED UNWRAPPING JOURNEY
   // =========================================================================
   const { payload, reflections } = unlockedRecord;
   const targetYear = payload.year;
@@ -265,29 +270,21 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
 
   return (
     <section className="page-container" aria-label="24 Days of Christmas Love Path">
-      <div className="ambient-snow-layer" aria-hidden="true">
-        {AMBIENT_SNOWFLAKES.map((flake, idx) => (
-          <span
-            key={idx}
-            className="ambient-flake"
-            style={{
-              left: flake.left,
-              width: `${flake.size}px`,
-              height: `${flake.size}px`,
-              animationDelay: flake.delay,
-              animationDuration: flake.duration,
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Crisp Affectionate Summary Header */}
+      {/* Crisp Frosted-Glass Summary Header with Couple Heart Thread */}
       <div className="cherished-header-card card-surface">
         <div className="cherished-couple-top">
           <span className="couple-gift-pill">{calendarEval.friendlyDateLabel}</span>
-          <h2 className="journey-couple-title">
-            For {payload.recipientName}, Love {payload.senderName}
-          </h2>
+          <div className="couple-connection-pill">
+            <span className="couple-endpoint">{payload.senderName}</span>
+            <span className="couple-thread-line" aria-hidden="true">
+              <span className="thread-glow-bar" />
+              <span className="thread-heart-orb">
+                <Heart size={13} fill="currentColor" />
+              </span>
+              <span className="thread-glow-bar" />
+            </span>
+            <span className="couple-endpoint">{payload.recipientName}</span>
+          </div>
         </div>
 
         <div className="cherished-pillars-grid">
@@ -330,114 +327,228 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
         </div>
       )}
 
-      {/* Winding 24-Day Evergreen Trail */}
+      {/* Connected Winding 24-Day Evergreen & Golden-Thread Trail */}
       <div className="advent-trail-wrapper">
-        {CHAPTERS.map((chapter) => {
+        {CHAPTERS.map((chapter, chapterIdx) => {
           const chapterDays = payload.days.filter((d) => d.chapter === chapter.id);
+          const stageHeight = STAGE_TOP_PAD * 2 + (chapterDays.length - 1) * NODE_STEP_Y;
+          const baseCenterX = 112;
+
+          const nodeCoords = chapterDays.map((_, idx) => ({
+            x: baseCenterX + NODE_X_OFFSETS[idx % NODE_X_OFFSETS.length],
+            y: STAGE_TOP_PAD + idx * NODE_STEP_Y,
+          }));
+
+          const fullTrailPoints = [
+            { x: baseCenterX, y: 0 },
+            ...nodeCoords,
+            { x: baseCenterX, y: stageHeight },
+          ];
+          const fullCurveD = buildSmoothCurve(fullTrailPoints);
+
+          // Determine how far the lit golden thread reaches in this chapter
+          const unlockedInChapter = chapterDays.filter(
+            (d) => d.day <= calendarEval.maxUnlockedDay
+          ).length;
+          const litPoints =
+            unlockedInChapter > 0
+              ? [
+                  { x: baseCenterX, y: 0 },
+                  ...nodeCoords.slice(0, unlockedInChapter),
+                  ...(unlockedInChapter === chapterDays.length
+                    ? [{ x: baseCenterX, y: stageHeight }]
+                    : []),
+                ]
+              : [];
+          const litCurveD = litPoints.length >= 2 ? buildSmoothCurve(litPoints) : '';
+
+          const gradId = `goldRoseThread-${chapter.id}`;
+
           return (
-            <div key={chapter.id} className="chapter-section">
-              <div
-                className="chapter-illustrated-card"
-                style={{ '--chapter-accent': chapter.accentColor } as React.CSSProperties}
-              >
-                <img
-                  src={chapter.illustration}
-                  alt={chapter.title}
-                  className="chapter-banner-art"
-                />
-                <div className="chapter-banner-overlay">
-                  <span className="chapter-roman">
-                    {chapter.roman} • Days {chapter.dayRange[0]}–{chapter.dayRange[1]}
+            <React.Fragment key={chapter.id}>
+              {chapterIdx > 0 && (
+                <div className="inter-chapter-bridge" aria-hidden="true">
+                  <span className="bridge-stem" />
+                  <span className="bridge-jewel">
+                    <Sparkles size={13} />
                   </span>
-                  <h3>{chapter.title}</h3>
+                  <span className="bridge-stem" />
+                </div>
+              )}
+
+              <div className="chapter-section">
+                <div
+                  className="chapter-illustrated-card"
+                  style={{ '--chapter-accent': chapter.accentColor } as React.CSSProperties}
+                >
+                  <img
+                    src={chapter.illustration}
+                    alt={chapter.title}
+                    className="chapter-banner-art"
+                  />
+                  <div className="chapter-banner-overlay">
+                    <span className="chapter-roman">
+                      {chapter.roman} • Days {chapter.dayRange[0]}–{chapter.dayRange[1]}
+                    </span>
+                    <h3>{chapter.title}</h3>
+                  </div>
+                </div>
+
+                {/* Deterministic Connected SVG + Ornament Stage */}
+                <div
+                  className="connected-chapter-stage"
+                  style={{ height: `${stageHeight}px` }}
+                >
+                  <svg
+                    className="chapter-trail-svg"
+                    viewBox={`0 0 ${STAGE_WIDTH} ${stageHeight}`}
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#fde68a" />
+                        <stop offset="55%" stopColor="#fb7185" />
+                        <stop offset="100%" stopColor="#fbbf24" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Frosted Glass Base Path */}
+                    <path
+                      d={fullCurveD}
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.16)"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={fullCurveD}
+                      fill="none"
+                      stroke="rgba(255, 255, 255, 0.34)"
+                      strokeWidth="2.2"
+                      strokeDasharray="6 8"
+                      strokeLinecap="round"
+                    />
+
+                    {/* Lit Golden-Rose Connection Thread */}
+                    {litCurveD && (
+                      <>
+                        <path
+                          d={litCurveD}
+                          fill="none"
+                          stroke="rgba(251, 191, 36, 0.32)"
+                          strokeWidth="13"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d={litCurveD}
+                          fill="none"
+                          stroke={`url(#${gradId})`}
+                          strokeWidth="5.5"
+                          strokeLinecap="round"
+                        />
+                      </>
+                    )}
+                  </svg>
+
+                  {chapterDays.map((dayEntry, idx) => {
+                    const coord = nodeCoords[idx];
+                    const isUnlockedByDate = dayEntry.day <= calendarEval.maxUnlockedDay;
+                    const reflection = reflections[dayEntry.day];
+                    const isUnwrapped = Boolean(reflection);
+                    const hasNote = Boolean(reflection?.note.trim());
+                    const isMilestone = dayEntry.day % 6 === 0;
+                    const isNextUp =
+                      isUnlockedByDate &&
+                      !isUnwrapped &&
+                      !payload.days
+                        .slice(0, dayEntry.day - 1)
+                        .some(
+                          (prev) =>
+                            prev.day <= calendarEval.maxUnlockedDay && !reflections[prev.day]
+                        );
+
+                    const horizonBadge =
+                      HORIZON_META[dayEntry.horizon ?? 'our_lifetime'].shortLabel;
+
+                    let stateClass = 'locked';
+                    if (isUnwrapped) stateClass = 'completed';
+                    else if (isUnlockedByDate) stateClass = 'ready';
+
+                    return (
+                      <div
+                        key={dayEntry.day}
+                        className="positioned-trail-node"
+                        style={{
+                          left: `${coord.x}px`,
+                          top: `${coord.y}px`,
+                        }}
+                      >
+                        {isNextUp && (
+                          <div className="next-up-callout">
+                            <span>OPEN DEC {dayEntry.day}</span>
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          className={`duo-ornament-node ${stateClass} ${
+                            isMilestone ? 'milestone' : ''
+                          }`}
+                          onClick={() => handleTapDayNode(dayEntry)}
+                          aria-label={`December ${dayEntry.day}`}
+                        >
+                          <span className="node-top-face">
+                            {isUnwrapped ? (
+                              <Check size={22} strokeWidth={3} />
+                            ) : isUnlockedByDate ? (
+                              isMilestone ? (
+                                <Gift size={23} />
+                              ) : (
+                                <Heart size={23} fill="currentColor" />
+                              )
+                            ) : (
+                              <Lock size={19} />
+                            )}
+                            <span className="node-day-num">Dec {dayEntry.day}</span>
+                          </span>
+                        </button>
+
+                        <div className="node-side-caption glass-caption-pill">
+                          {isUnwrapped ? (
+                            <>
+                              <strong>{dayEntry.headline || `December ${dayEntry.day}`}</strong>
+                              <span className="node-reflection-tag">
+                                {reflection.mood ? MOOD_META[reflection.mood].emoji : '✨'}{' '}
+                                {hasNote ? 'Note saved' : horizonBadge}
+                              </span>
+                            </>
+                          ) : isUnlockedByDate ? (
+                            <>
+                              <strong>Tap to Open</strong>
+                              <span className="node-reflection-tag">{horizonBadge}</span>
+                            </>
+                          ) : (
+                            <span className="muted-lock-label">Dec {dayEntry.day}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-
-              <div className="winding-nodes-column">
-                {chapterDays.map((dayEntry) => {
-                  const isUnlockedByDate = dayEntry.day <= calendarEval.maxUnlockedDay;
-                  const reflection = reflections[dayEntry.day];
-                  const isUnwrapped = Boolean(reflection);
-                  const hasNote = Boolean(reflection?.note.trim());
-                  const isMilestone = dayEntry.day % 6 === 0;
-                  const isNextUp =
-                    isUnlockedByDate &&
-                    !isUnwrapped &&
-                    !payload.days
-                      .slice(0, dayEntry.day - 1)
-                      .some(
-                        (prev) =>
-                          prev.day <= calendarEval.maxUnlockedDay && !reflections[prev.day]
-                      );
-
-                  const offsetPx = PATH_OFFSETS[(dayEntry.day - 1) % PATH_OFFSETS.length];
-                  const horizonBadge = HORIZON_META[dayEntry.horizon ?? 'our_lifetime'].shortLabel;
-
-                  let stateClass = 'locked';
-                  if (isUnwrapped) stateClass = 'completed';
-                  else if (isUnlockedByDate) stateClass = 'ready';
-
-                  return (
-                    <div
-                      key={dayEntry.day}
-                      className="trail-node-row"
-                      style={{ transform: `translateX(${offsetPx}px)` }}
-                    >
-                      {isNextUp && (
-                        <div className="next-up-callout">
-                          <span>OPEN DEC {dayEntry.day}</span>
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        className={`duo-ornament-node ${stateClass} ${
-                          isMilestone ? 'milestone' : ''
-                        }`}
-                        onClick={() => handleTapDayNode(dayEntry)}
-                        aria-label={`December ${dayEntry.day}`}
-                      >
-                        <span className="node-top-face">
-                          {isUnwrapped ? (
-                            <Check size={22} strokeWidth={3} />
-                          ) : isUnlockedByDate ? (
-                            isMilestone ? (
-                              <Gift size={23} />
-                            ) : (
-                              <Heart size={23} fill="currentColor" />
-                            )
-                          ) : (
-                            <Lock size={19} />
-                          )}
-                          <span className="node-day-num">Dec {dayEntry.day}</span>
-                        </span>
-                      </button>
-
-                      <div className="node-side-caption">
-                        {isUnwrapped ? (
-                          <>
-                            <strong>{dayEntry.headline || `December ${dayEntry.day}`}</strong>
-                            <span className="node-reflection-tag">
-                              {reflection.mood ? MOOD_META[reflection.mood].emoji : '✨'}{' '}
-                              {hasNote ? 'Note saved' : horizonBadge}
-                            </span>
-                          </>
-                        ) : isUnlockedByDate ? (
-                          <>
-                            <strong>Tap to Open</strong>
-                            <span className="node-reflection-tag">{horizonBadge}</span>
-                          </>
-                        ) : (
-                          <span className="muted-lock-label">Dec {dayEntry.day}</span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            </React.Fragment>
           );
         })}
+
+        {/* Bridge Into December 24th Keepsake Book */}
+        <div className="inter-chapter-bridge" aria-hidden="true">
+          <span className="bridge-stem lit" />
+          <span className="bridge-jewel">
+            <BookOpen size={13} />
+          </span>
+          <span className="bridge-stem lit" />
+        </div>
 
         {/* December 24th Keepsake Book Card */}
         <div className="climax-card card-surface">
@@ -461,6 +572,15 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
               {calendarEval.canOpenBook ? 'Print Our Book' : 'Opens December 24'}
             </button>
           </div>
+        </div>
+
+        {/* Bridge Into December 25th Gift */}
+        <div className="inter-chapter-bridge" aria-hidden="true">
+          <span className="bridge-stem lit" />
+          <span className="bridge-jewel">
+            <Gift size={13} />
+          </span>
+          <span className="bridge-stem lit" />
         </div>
 
         {/* December 25th Finale Card */}

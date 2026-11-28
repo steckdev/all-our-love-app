@@ -6,6 +6,7 @@ import {
   HeartHandshake,
   HelpCircle,
   RefreshCw,
+  Snowflake,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -16,6 +17,8 @@ interface HeaderProps {
   onSelectTab: (tab: AppTab) => void;
   muted: boolean;
   onToggleMute: () => void;
+  snowPaused: boolean;
+  onToggleSnow: () => void;
   onOpenHelp: () => void;
   hasActiveGift: boolean;
   onSwitchGift?: () => void;
@@ -26,6 +29,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   muted,
   onToggleMute,
+  snowPaused,
+  onToggleSnow,
   onOpenHelp,
   hasActiveGift,
   onSwitchGift,
@@ -60,6 +65,15 @@ export const Header: React.FC<HeaderProps> = ({
             )}
             <button
               type="button"
+              className={`icon-circle-btn ${!snowPaused ? 'snow-active-btn' : ''}`}
+              onClick={onToggleSnow}
+              aria-label={snowPaused ? 'Resume snowfall' : 'Pause snowfall'}
+              title={snowPaused ? 'Resume snowfall' : 'Pause snowfall'}
+            >
+              <Snowflake size={17} />
+            </button>
+            <button
+              type="button"
               className="icon-circle-btn"
               onClick={onToggleMute}
               aria-pressed={muted}
@@ -71,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               className="icon-circle-btn"
               onClick={onOpenHelp}
-              aria-label="Our December Love Tradition"
+              aria-label="How Our Tradition Works"
             >
               <HelpCircle size={18} />
             </button>

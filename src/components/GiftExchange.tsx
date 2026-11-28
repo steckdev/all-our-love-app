@@ -209,6 +209,20 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
         </div>
 
         <div className="exchange-hero-body">
+          <div className="couple-connection-pill">
+            <span className="couple-endpoint">{studioDraft.senderName.trim() || 'You'}</span>
+            <span className="couple-thread-line" aria-hidden="true">
+              <span className="thread-glow-bar" />
+              <span className="thread-heart-orb">
+                <Heart size={13} fill="currentColor" />
+              </span>
+              <span className="thread-glow-bar" />
+            </span>
+            <span className="couple-endpoint">
+              {studioDraft.recipientName.trim() || 'Your Spouse'}
+            </span>
+          </div>
+
           {/* Sleek 1-Line Partner Invite Strip */}
           <div className="partner-invite-strip">
             <span>Wrapping for each other?</span>
