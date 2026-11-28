@@ -17,8 +17,14 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import type { DayEntry, GiftPayload, MemoryHorizon } from '../types';
-import { CHAPTERS, HORIZON_META, TWENTY_FOUR_GUIDES } from '../data/prompts';
+import type { DayEntry, GiftPayload, MemoryHorizon, RelationshipRole } from '../types';
+import {
+  CHAPTERS,
+  getRoleNoun,
+  HORIZON_META,
+  RELATIONSHIP_ROLE_META,
+  TWENTY_FOUR_GUIDES,
+} from '../data/prompts';
 import { encodePhotoToJpeg } from '../utils/imageEncoder';
 import { playChime } from '../utils/sound';
 import { ModalDialog } from './ModalDialog';
@@ -231,6 +237,24 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
     selectedSlot <= 24 && activeChapter
       ? draft.days.slice(activeChapter.dayRange[0] - 1, activeChapter.dayRange[1])
       : [];
+  const roleLabel = getRoleNoun(draft.relationshipRole);
+  const adaptPromptForRole = (rawPrompt: string): string => {
+    const role = draft.relationshipRole ?? 'spouse';
+    if (role === 'spouse') return rawPrompt;
+    const replacement =
+      role === 'partner'
+        ? 'partner'
+        : role === 'fiance'
+          ? 'fiancé(e)'
+          : draft.recipientName.trim() || 'loved one';
+    return rawPrompt
+      .replace(/\bspouse’s\b/gi, `${replacement}’s`)
+      .replace(/\bspouse\b/gi, replacement)
+      .replace(/\bmarried to your\b/gi, 'with your')
+      .replace(/\bbeing married to\b/gi, 'loving')
+      .replace(/\bour whole marriage\b/gi, 'our journey together')
+      .replace(/\bmarriage\b/gi, 'relationship');
+  };
 
   return (
     <section className="page-container" aria-label="Write 24 Love Notes">
@@ -254,6 +278,34 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
           </div>
 
           <div className="studio-hero-body">
+            {/* Inclusive Relationship Selector */}
+            <fieldset className="role-selector-fieldset">
+              <legend>Who are you wrapping this gift for?</legend>
+              <div className="role-pills-grid">
+                {(Object.keys(RELATIONSHIP_ROLE_META) as RelationshipRole[]).map((rKey) => {
+                  const meta = RELATIONSHIP_ROLE_META[rKey];
+                  const activeRole = draft.relationshipRole ?? 'spouse';
+                  return (
+                    <React.Fragment key={rKey}>
+                      <input
+                        type="radio"
+                        id={`role-${rKey}`}
+                        name="relationshipRole"
+                        className="visually-hidden"
+                        checked={activeRole === rKey}
+                        onChange={() =>
+                          onChangeDraft({ ...draft, relationshipRole: rKey })
+                        }
+                      />
+                      <label htmlFor={`role-${rKey}`} className="role-pill-label">
+                        {meta.badge}
+                      </label>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </fieldset>
+
             <div className="couple-meta-grid">
               <div className="field-group">
                 <label htmlFor="studio-sender-name">From (Your Name)</label>
@@ -268,12 +320,12 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
                 />
               </div>
               <div className="field-group">
-                <label htmlFor="studio-recipient-name">For (Your Spouse)</label>
+                <label htmlFor="studio-recipient-name">For (Your {roleLabel})</label>
                 <input
                   id="studio-recipient-name"
                   name="recipientName"
                   type="text"
-                  placeholder="e.g. Heather"
+                  placeholder="Their first name"
                   value={draft.recipientName}
                   onChange={(e) => onChangeDraft({ ...draft, recipientName: e.target.value })}
                 />
@@ -313,7 +365,7 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
                   <Heart size={12} fill="currentColor" />
                   <span className="mini-connector-line" />
                 </span>
-                <strong>{draft.recipientName || 'Your Spouse'}</strong>
+                <strong>{draft.recipientName || `Your ${roleLabel}`}</strong>
               </div>
               <span className="author-progress-pill">
                 {completedDaysCount} of 24 Written
@@ -363,7 +415,7 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
           ======================================================= */}
       <div ref={stepperTopRef} className="card-surface focused-nav-card">
         <div
-          className="chapter-tabs-strip connected-pill-track"
+          className="chapter-tabs-strip recessed-glass-tray"
           role="tablist"
           aria-label="Chapters"
         >
@@ -397,10 +449,10 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
           </button>
         </div>
 
-        {/* Only the 6 days of the current Chapter, visually linked by a glowing thread */}
+        {/* Clean Recessed 6-Day Chapter Tray (Zero line bleed!) */}
         {selectedSlot <= 24 && (
           <div
-            className="six-day-ribbon connected-pill-track"
+            className="six-day-ribbon recessed-glass-tray"
             role="tablist"
             aria-label="Days in chapter"
           >
@@ -502,7 +554,9 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
 
           {/* Clean Prompt + 1-Tap Starter + Optional Sparks Toggle */}
           <div className="guided-companion-box">
-            <p className="prompt-question-text">“{activeDay.prompt}”</p>
+            <p className="prompt-question-text">
+              “{adaptPromptForRole(activeDay.prompt)}”
+            </p>
 
             <div className="prompt-helper-toolbar">
               <button
@@ -550,7 +604,7 @@ export const GiftStudio: React.FC<GiftStudioProps> = ({
           {/* ONE Focused Parchment Note Box! */}
           <div className="field-group">
             <label htmlFor={`day-story-${activeDay.day}`}>
-              Your Note to {draft.recipientName.trim() || 'Your Spouse'}
+              Your Note to {draft.recipientName.trim() || `Your ${roleLabel}`}
             </label>
             <textarea
               id={`day-story-${activeDay.day}`}

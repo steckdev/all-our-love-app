@@ -21,7 +21,7 @@ import type {
   RecipientReflection,
   UnlockedGiftRecord,
 } from '../types';
-import { CHAPTERS, HORIZON_META } from '../data/prompts';
+import { CHAPTERS, getRoleNoun, HORIZON_META } from '../data/prompts';
 import type { CalendarEvaluation, CherishedSummary } from '../utils/deviceLock';
 import { playChime } from '../utils/sound';
 import { DayUnwrapModal, MOOD_META } from './DayUnwrapModal';
@@ -109,8 +109,9 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
   // PRE-DECEMBER WRAPPING & PARTNER SETUP SEASON (Or No Gift Opened Yet)
   // =========================================================================
   if (!unlockedRecord || !summary || isPreDecember) {
+    const roleLabel = getRoleNoun(studioDraft.relationshipRole);
     const senderLabel = studioDraft.senderName.trim() || 'You';
-    const recipientLabel = studioDraft.recipientName.trim() || 'Your Spouse';
+    const recipientLabel = studioDraft.recipientName.trim() || `Your ${roleLabel}`;
 
     return (
       <section className="page-container" aria-label="Prepare Your 24 Days of Love">
@@ -128,17 +129,17 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
                   ? `${calendarEval.daysUntilDec1} ${
                       calendarEval.daysUntilDec1 === 1 ? 'Day' : 'Days'
                     } Until Dec 1st`
-                  : 'Couples Christmas Tradition'}
+                  : 'Holiday Keepsake Tradition'}
               </span>
               <h2 className="hero-display-title">
-                {isPreDecember ? 'Wrap 24 Days of Love' : 'A Christmas Love Story for Two'}
+                {isPreDecember ? 'Wrap 24 Days of Love' : 'A Christmas Story for Two'}
               </h2>
             </div>
           </div>
 
           <div className="hero-welcome-body">
-            {/* Visual Couple Heart-Thread Pill */}
-            <div className="couple-connection-pill" aria-label="Connected couple journey">
+            {/* Visual Heart-Thread Pill */}
+            <div className="couple-connection-pill" aria-label="Connected gift journey">
               <span className="couple-endpoint">{senderLabel}</span>
               <span className="couple-thread-line" aria-hidden="true">
                 <span className="thread-glow-bar" />
@@ -167,75 +168,93 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
             )}
 
             <p className="lead-copy">
-              Wrap 24 favorite memories before Dec 1st, trade envelopes with a{' '}
-              <strong>Secret Love Word</strong>, and print your shared{' '}
+              Wrap 24 favorite memories before Dec 1st, share with a{' '}
+              <strong>Secret Word</strong>, and print a{' '}
               <strong>Keepsake Book</strong> on Christmas Eve.
             </p>
 
-            {/* Visually Connected 3-Step Timeline */}
-            <div className="prep-journey-cards connected-steps-timeline">
-              <div className="prep-compact-row">
-                <span className="step-badge">1</span>
-                <div className="prep-row-copy">
-                  <strong>Write Your 24 Notes</strong>
-                  <span>
-                    {studioWrittenCount > 0
-                      ? `${studioWrittenCount} of 24 wrapped`
-                      : 'Guided prompts & photos'}
-                  </span>
+            {/* Clean Unified Stepper Rail (No lines bleeding behind glass cards!) */}
+            <div className="clean-stepper-panel">
+              <div className="clean-step-item">
+                <div className="step-rail-col" aria-hidden="true">
+                  <span className="step-badge">1</span>
+                  <span className="step-rail-segment" />
                 </div>
-                <button type="button" className="primary-cta-btn compact-cta" onClick={onGoToStudio}>
-                  <Feather size={16} />
-                  {studioWrittenCount > 0 ? `Write (${studioWrittenCount}/24)` : 'Start Writing'}
-                </button>
+                <div className="clean-step-main">
+                  <div className="prep-row-copy">
+                    <strong>Write Your 24 Notes</strong>
+                    <span>
+                      {studioWrittenCount > 0
+                        ? `${studioWrittenCount} of 24 wrapped`
+                        : 'Spouse, partner, or loved one'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="primary-cta-btn compact-cta"
+                    onClick={onGoToStudio}
+                  >
+                    <Feather size={16} />
+                    {studioWrittenCount > 0 ? `Write (${studioWrittenCount}/24)` : 'Start'}
+                  </button>
+                </div>
               </div>
 
-              <div className="prep-compact-row">
-                <span className="step-badge">2</span>
-                <div className="prep-row-copy">
-                  <strong>Invite Your Spouse</strong>
-                  <span>So you both wrap before Dec 1</span>
+              <div className="clean-step-item">
+                <div className="step-rail-col" aria-hidden="true">
+                  <span className="step-badge">2</span>
+                  <span className="step-rail-segment" />
                 </div>
-                <button
-                  type="button"
-                  className="secondary-btn compact-cta"
-                  onClick={handleInvitePartner}
-                >
-                  {inviteCopied ? (
-                    <>
-                      <Check size={16} /> Copied!
-                    </>
-                  ) : (
-                    <>
-                      <UserPlus size={16} /> Invite
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="prep-compact-row">
-                <span className="step-badge">3</span>
-                <div className="prep-row-copy">
-                  <strong>Trade Gift Envelopes</strong>
-                  <span>Send yours or open theirs</span>
-                </div>
-                <div className="prep-dual-btns">
+                <div className="clean-step-main">
+                  <div className="prep-row-copy">
+                    <strong>Invite Your {roleLabel}</strong>
+                    <span>Wrap 24 days for each other</span>
+                  </div>
                   <button
                     type="button"
                     className="secondary-btn compact-cta"
-                    onClick={onGoToReceiveExchange}
+                    onClick={handleInvitePartner}
                   >
-                    <MailOpen size={16} /> Open Gift
+                    {inviteCopied ? (
+                      <>
+                        <Check size={16} /> Copied!
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus size={16} /> Invite
+                      </>
+                    )}
                   </button>
-                  {studioWrittenCount > 0 && (
+                </div>
+              </div>
+
+              <div className="clean-step-item">
+                <div className="step-rail-col" aria-hidden="true">
+                  <span className="step-badge">3</span>
+                </div>
+                <div className="clean-step-main last-step-main">
+                  <div className="prep-row-copy">
+                    <strong>Exchange Gift Envelopes</strong>
+                    <span>Send yours or open theirs</span>
+                  </div>
+                  <div className="prep-dual-btns">
                     <button
                       type="button"
                       className="secondary-btn compact-cta"
-                      onClick={onGoToSendExchange}
+                      onClick={onGoToReceiveExchange}
                     >
-                      <Copy size={15} /> Send Mine
+                      <MailOpen size={16} /> Open Gift
                     </button>
-                  )}
+                    {studioWrittenCount > 0 && (
+                      <button
+                        type="button"
+                        className="secondary-btn compact-cta"
+                        onClick={onGoToSendExchange}
+                      >
+                        <Copy size={15} /> Send Mine
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

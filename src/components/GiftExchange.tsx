@@ -15,6 +15,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import type { EncryptedGiftEnvelope, GiftPayload } from '../types';
+import { getRoleNoun } from '../data/prompts';
 import {
   decryptGiftEnvelope,
   downloadGiftFile,
@@ -88,6 +89,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
       .catch(() => setQrDataUrl(null));
   }, [encodedEnvelope]);
 
+  const roleLabel = getRoleNoun(studioDraft.relationshipRole);
   const wrappedCount = studioDraft.days.filter(
     (d) => d.story.trim().length > 0 || Boolean(d.photoJpegDataUrl)
   ).length;
@@ -219,7 +221,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
               <span className="thread-glow-bar" />
             </span>
             <span className="couple-endpoint">
-              {studioDraft.recipientName.trim() || 'Your Spouse'}
+              {studioDraft.recipientName.trim() || `Your ${roleLabel}`}
             </span>
           </div>
 
@@ -237,7 +239,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
                 </>
               ) : (
                 <>
-                  <UserPlus size={15} /> Invite Spouse
+                  <UserPlus size={15} /> Invite {roleLabel}
                 </>
               )}
             </button>
@@ -255,7 +257,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
                 className="visually-hidden"
               />
               <label htmlFor="mode-receive" className="segment-label">
-                <MailOpen size={16} /> Open Spouse’s Gift
+                <MailOpen size={16} /> Open Gift
               </label>
 
               <input
@@ -279,7 +281,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
           <div className="welcome-envelope-illustration-row">
             <img src="/assets/wax-seal-crest.png" alt="" className="wax-seal-thumb" />
             <div>
-              <h3 className="subsection-title">Open Your Spouse’s Envelope</h3>
+              <h3 className="subsection-title">Open Your Gift Envelope</h3>
               <p className="muted-copy">Select the Gift Envelope they AirDropped or texted you.</p>
             </div>
           </div>
@@ -378,7 +380,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
               <h3 className="subsection-title">Seal With a Secret Word</h3>
               <p className="muted-copy">
                 {wrappedCount}/24 notes{photosCount > 0 ? ` & ${photosCount} photos` : ''} ready
-                for <strong>{studioDraft.recipientName || 'your spouse'}</strong>.
+                for <strong>{studioDraft.recipientName || `your ${roleLabel.toLowerCase()}`}</strong>.
               </p>
             </div>
           </div>
@@ -458,7 +460,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
                   className="primary-cta-btn"
                   onClick={handleSendToSpouse}
                 >
-                  <Share2 size={18} /> AirDrop / Message Spouse
+                  <Share2 size={18} /> AirDrop / Send Envelope
                 </button>
 
                 <button

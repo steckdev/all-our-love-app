@@ -1,5 +1,7 @@
 export type ChapterId = 'sparks' | 'dating' | 'anchor' | 'forever';
 
+export type RelationshipRole = 'spouse' | 'partner' | 'fiance' | 'loved_one';
+
 export type MemoryHorizon = 'this_year' | 'our_lifetime' | 'appreciation';
 
 export type MoodReaction =
@@ -37,6 +39,7 @@ export interface GiftPayload {
   createdAtIso: string;
   senderName: string;
   recipientName: string;
+  relationshipRole?: RelationshipRole;
   coupleNickname?: string;
   relationshipMilestone?: string;
   strictDecemberLock: boolean;

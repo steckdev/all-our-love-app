@@ -867,55 +867,125 @@ textarea:user-invalid {
   background: linear-gradient(90deg, var(--gold), #fb7185);
 }
 
-/* Vertical Spine Connecting Setup Steps 1 → 2 → 3 */
-.connected-steps-timeline {
-  position: relative;
+/* Clean Unified Stepper Panel (Connector stems sit strictly between badges—zero glass bleed!) */
+.clean-stepper-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 1rem;
+  border-radius: 20px;
+  background: rgba(14, 5, 10, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-.connected-steps-timeline::before {
-  content: '';
-  position: absolute;
-  left: 28px;
-  top: 26px;
-  bottom: 26px;
+.clean-step-item {
+  display: flex;
+  align-items: stretch;
+  gap: 0.85rem;
+}
+
+.step-rail-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 30px;
+}
+
+.step-rail-segment {
+  flex: 1;
   width: 2.5px;
+  min-height: 20px;
+  margin-block: 6px;
+  border-radius: 2px;
   background: linear-gradient(
     180deg,
-    rgba(251, 191, 36, 0.85) 0%,
-    rgba(251, 113, 133, 0.7) 50%,
-    rgba(255, 255, 255, 0.28) 100%
+    rgba(251, 191, 36, 0.88),
+    rgba(251, 113, 133, 0.65)
   );
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
-  z-index: 0;
-  pointer-events: none;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
 }
 
-/* Horizontal Spine Connecting Chapter Tabs & 6-Day Pills */
-.connected-pill-track {
-  position: relative;
+.clean-step-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-end: 0.95rem;
+  margin-block-end: 0.95rem;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.1);
+  flex-wrap: wrap;
 }
 
-.connected-pill-track::before {
-  content: '';
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 50%;
-  height: 2px;
-  transform: translateY(-50%);
+.clean-step-main.last-step-main {
+  padding-block-end: 0;
+  margin-block-end: 0;
+  border-block-end: none;
+}
+
+/* Authentic Apple Recessed Glass Segmented Tray (Zero line strikethrough behind pills!) */
+.recessed-glass-tray {
+  background: rgba(11, 4, 8, 0.44);
+  padding: 0.34rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.36);
+}
+
+/* Inclusive Relationship Role Selector */
+.role-selector-fieldset {
+  border: none;
+}
+
+.role-selector-fieldset legend {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #feecf0;
+  margin-block-end: 0.45rem;
+}
+
+.role-pills-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.38rem;
+  background: rgba(11, 4, 8, 0.42);
+  padding: 0.3rem;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 520px) {
+  .role-pills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.role-pill-label {
+  min-height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.3rem 0.5rem;
+  text-align: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+input[type='radio']:checked + .role-pill-label {
   background: linear-gradient(
-    90deg,
-    rgba(251, 191, 36, 0.55),
-    rgba(251, 113, 133, 0.55),
-    rgba(255, 255, 255, 0.22)
+    160deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(225, 29, 72, 0.52)
   );
-  z-index: 0;
-  pointer-events: none;
-}
-
-.connected-pill-track > * {
-  position: relative;
-  z-index: 1;
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 /* Inter-Chapter Vertical Golden Thread Bridge */
@@ -1583,15 +1653,9 @@ textarea:user-invalid {
 
 .chapter-pill-tab {
   min-height: 42px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.13),
-    rgba(28, 11, 20, 0.72)
-  );
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
@@ -1603,6 +1667,11 @@ textarea:user-invalid {
   font-weight: 700;
   cursor: pointer;
   padding: 0.25rem 0.35rem;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.chapter-pill-tab:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .chapter-pill-tab small {
@@ -1613,10 +1682,13 @@ textarea:user-invalid {
 .chapter-pill-tab.active {
   background: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.24),
-    rgba(225, 29, 72, 0.5)
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(225, 29, 72, 0.52) 100%
   );
-  border-color: var(--gold);
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 12px rgba(0, 0, 0, 0.28);
   color: #ffffff;
 }
 
@@ -1629,7 +1701,7 @@ textarea:user-invalid {
 .six-day-ribbon {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.4rem;
+  gap: 0.36rem;
 }
 
 @media (max-width: 460px) {
@@ -1640,15 +1712,9 @@ textarea:user-invalid {
 
 .six-day-pill {
   min-height: 46px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.12),
-    rgba(26, 10, 18, 0.72)
-  );
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
@@ -1658,6 +1724,11 @@ textarea:user-invalid {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.six-day-pill:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .six-day-num {
@@ -1676,28 +1747,28 @@ textarea:user-invalid {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 .six-day-pill.filled {
   background: linear-gradient(
     145deg,
-    rgba(16, 185, 129, 0.28),
-    rgba(6, 78, 59, 0.65)
+    rgba(16, 185, 129, 0.24),
+    rgba(6, 78, 59, 0.5)
   );
-  border-color: rgba(110, 231, 183, 0.55);
+  border-color: rgba(110, 231, 183, 0.5);
 }
 
 .six-day-pill.active {
   background: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.25),
-    rgba(225, 29, 72, 0.52)
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(225, 29, 72, 0.55) 100%
   );
   border-color: var(--gold);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 0 0 2px rgba(251, 191, 36, 0.34);
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 4px 12px rgba(0, 0, 0, 0.28);
 }
 
 .editor-card {

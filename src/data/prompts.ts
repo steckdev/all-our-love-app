@@ -1,4 +1,24 @@
-import type { ChapterId, DayEntry, GiftPayload, MemoryHorizon } from '../types';
+import type {
+  ChapterId,
+  DayEntry,
+  GiftPayload,
+  MemoryHorizon,
+  RelationshipRole,
+} from '../types';
+
+export const RELATIONSHIP_ROLE_META: Record<
+  RelationshipRole,
+  { label: string; badge: string; possessive: string }
+> = {
+  spouse: { label: 'Spouse', badge: '💍 Spouse', possessive: 'your spouse' },
+  partner: { label: 'Partner', badge: '❤️ Partner', possessive: 'your partner' },
+  fiance: { label: 'Fiancé(e)', badge: '✨ Fiancé(e)', possessive: 'your fiancé(e)' },
+  loved_one: { label: 'Loved One', badge: '🎁 Loved One', possessive: 'your loved one' },
+};
+
+export function getRoleNoun(role?: RelationshipRole): string {
+  return RELATIONSHIP_ROLE_META[role ?? 'partner'].label;
+}
 
 export interface ChapterMeta {
   id: ChapterId;
@@ -1487,6 +1507,7 @@ export function createBlankGiftDraft(year: number): GiftPayload {
     createdAtIso: new Date().toISOString(),
     senderName: '',
     recipientName: '',
+    relationshipRole: 'spouse',
     coupleNickname: '',
     relationshipMilestone: '',
     strictDecemberLock: true,
