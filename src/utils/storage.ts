@@ -1,5 +1,15 @@
 import type { GiftPayload, UnlockedGiftRecord } from '../types';
-import { createBlankGiftDraft } from '../data/prompts';
+import { createBlankGiftDraft, TWENTY_FOUR_GUIDES } from '../data/prompts';
+
+function normalizeGiftPayload(payload: GiftPayload): GiftPayload {
+  return {
+    ...payload,
+    days: payload.days.map((d, idx) => ({
+      ...d,
+      horizon: d.horizon ?? TWENTY_FOUR_GUIDES[idx]?.defaultHorizon ?? 'our_lifetime',
+    })),
+  };
+}
 
 const DB_NAME = 'all-our-love-db';
 const DB_VERSION = 1;
@@ -60,7 +70,7 @@ export async function loadStudioDraft(defaultYear: number): Promise<GiftPayload>
   try {
     const existing = await idbGet<GiftPayload>(KEY_STUDIO_DRAFT);
     if (existing && Array.isArray(existing.days) && existing.days.length === 24) {
-      return existing;
+      return normalizeGiftPayload(existing);
     }
   } catch {
     // Fallback to fresh draft
@@ -92,7 +102,11 @@ export async function saveStudioSecretMeta(passcode: string, hint: string): Prom
 export async function loadUnlockedGift(): Promise<UnlockedGiftRecord | null> {
   try {
     const rec = await idbGet<UnlockedGiftRecord>(KEY_UNLOCKED_GIFT);
-    return rec ?? null;
+    if (!rec) return null;
+    return {
+      ...rec,
+      payload: normalizeGiftPayload(rec.payload),
+    };
   } catch {
     return null;
   }

@@ -3,6 +3,8 @@ import confetti from 'canvas-confetti';
 import {
   Camera,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   PenLine,
   Sparkles,
@@ -27,6 +29,8 @@ export const MOOD_META: Record<
 
 interface DayUnwrapModalProps {
   dayEntry: DayEntry | null;
+  maxUnlockedDay?: number;
+  onNavigateDay?: (dayNum: number) => void;
   senderName: string;
   recipientName: string;
   existingReflection?: RecipientReflection;
@@ -38,6 +42,8 @@ interface DayUnwrapModalProps {
 
 export const DayUnwrapModal: React.FC<DayUnwrapModalProps> = ({
   dayEntry,
+  maxUnlockedDay = 24,
+  onNavigateDay,
   senderName,
   recipientName,
   existingReflection,
@@ -70,6 +76,8 @@ export const DayUnwrapModal: React.FC<DayUnwrapModalProps> = ({
 
   const chapter = CHAPTERS.find((c) => c.id === dayEntry.chapter);
   const horizonMeta = HORIZON_META[dayEntry.horizon ?? 'our_lifetime'];
+  const canPrev = Boolean(onNavigateDay && dayEntry.day > 1);
+  const canNext = Boolean(onNavigateDay && dayEntry.day < maxUnlockedDay);
 
   const handleBreakSeal = async () => {
     setSealBroken(true);
@@ -132,6 +140,37 @@ export const DayUnwrapModal: React.FC<DayUnwrapModalProps> = ({
       subtitle={`From ${senderName} to ${recipientName}`}
       maxWidth="600px"
     >
+      {/* Easy Backward & Forward Day Stepper Inside the Modal */}
+      {onNavigateDay && maxUnlockedDay > 1 && (
+        <div className="modal-day-stepper">
+          <button
+            type="button"
+            className="stepper-nav-btn"
+            disabled={!canPrev}
+            onClick={() => onNavigateDay(dayEntry.day - 1)}
+          >
+            <ChevronLeft size={16} />
+            <span>{dayEntry.day > 1 ? `Dec ${dayEntry.day - 1}` : 'Dec 1'}</span>
+          </button>
+
+          <span className="modal-day-count">
+            Day {dayEntry.day} of {maxUnlockedDay} Unlocked
+          </span>
+
+          <button
+            type="button"
+            className="stepper-nav-btn"
+            disabled={!canNext}
+            onClick={() => onNavigateDay(dayEntry.day + 1)}
+          >
+            <span>
+              {dayEntry.day < maxUnlockedDay ? `Dec ${dayEntry.day + 1}` : `Dec ${maxUnlockedDay}`}
+            </span>
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
+
       {!sealBroken ? (
         <div className="wax-unwrap-stage">
           <span className="eyebrow-pill">{horizonMeta.badge}</span>

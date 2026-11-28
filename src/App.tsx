@@ -37,6 +37,7 @@ export const App: React.FC = () => {
   const [booted, setBooted] = useState(false);
   const [defaultYear, setDefaultYear] = useState<number>(new Date().getFullYear());
   const [activeTab, setActiveTab] = useState<AppTab>('journey');
+  const [studioTargetSlot, setStudioTargetSlot] = useState<number | undefined>(undefined);
   const [exchangeInitialMode, setExchangeInitialMode] = useState<'receive' | 'send'>('receive');
 
   // Studio state
@@ -275,12 +276,14 @@ export const App: React.FC = () => {
         {activeTab === 'studio' && (
           <GiftStudio
             draft={studioDraft}
+            initialDaySlot={studioTargetSlot}
             onChangeDraft={handleUpdateDraft}
             onResetDraft={handleResetDraft}
             onProceedToShare={() => {
               setExchangeInitialMode('send');
               setActiveTab('exchange');
             }}
+            onPreviewBook={() => setActiveTab('book')}
             muted={muted}
           />
         )}
@@ -299,12 +302,17 @@ export const App: React.FC = () => {
 
         {activeTab === 'book' && (
           <KeepsakeBook
+            studioDraft={studioDraft}
             unlockedRecord={unlockedRecord}
             calendarEval={calendarEval}
             summary={cherishedSummary}
             onGoToExchange={() => {
               setExchangeInitialMode('receive');
               setActiveTab('exchange');
+            }}
+            onJumpToStudioDay={(dayNum) => {
+              setStudioTargetSlot(dayNum);
+              setActiveTab('studio');
             }}
           />
         )}

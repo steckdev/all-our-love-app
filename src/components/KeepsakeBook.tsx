@@ -1,33 +1,64 @@
 import React, { useState } from 'react';
 import {
   BookOpen,
-  CalendarClock,
+  Edit3,
+  Feather,
+  Gift,
   Heart,
   Lock,
   Printer,
 } from 'lucide-react';
-import type { DayEntry, UnlockedGiftRecord } from '../types';
-import { CHAPTERS, HORIZON_META } from '../data/prompts';
+import type {
+  DayEntry,
+  GiftPayload,
+  RecipientReflection,
+  UnlockedGiftRecord,
+} from '../types';
+import { CHAPTERS, HORIZON_META, TWENTY_FOUR_GUIDES } from '../data/prompts';
 import type { CalendarEvaluation, CherishedSummary } from '../utils/deviceLock';
 import { MOOD_META } from './DayUnwrapModal';
 
 interface KeepsakeBookProps {
+  studioDraft: GiftPayload;
   unlockedRecord: UnlockedGiftRecord | null;
   calendarEval: CalendarEvaluation;
   summary: CherishedSummary | null;
   onGoToExchange: () => void;
+  onJumpToStudioDay: (dayNum: number) => void;
 }
 
 export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
+  studioDraft,
   unlockedRecord,
   calendarEval,
   summary,
   onGoToExchange,
+  onJumpToStudioDay,
 }) => {
+  const studioWrittenCount = studioDraft.days.filter(
+    (d) => d.story.trim().length > 0 || Boolean(d.photoJpegDataUrl)
+  ).length;
+  const hasAuthorDraft =
+    studioWrittenCount > 0 ||
+    studioDraft.senderName.trim().length > 0 ||
+    studioDraft.recipientName.trim().length > 0;
+
+  const [bookSource, setBookSource] = useState<'received' | 'draft'>(() =>
+    unlockedRecord ? 'received' : 'draft'
+  );
   const [edition, setEdition] = useState<'compact' | 'deluxe'>('compact');
   const [includeHandwritingLines, setIncludeHandwritingLines] = useState(true);
 
-  if (!unlockedRecord || !summary) {
+  const effectiveSource =
+    bookSource === 'received' && unlockedRecord
+      ? 'received'
+      : hasAuthorDraft
+        ? 'draft'
+        : unlockedRecord
+          ? 'received'
+          : 'empty';
+
+  if (effectiveSource === 'empty') {
     return (
       <section className="page-container no-print" aria-label="Christmas Keepsake Book">
         <div className="card-surface empty-book-state">
@@ -38,89 +69,125 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
           />
           <h2 className="section-heading">Christmas Eve Keepsake Book</h2>
           <p className="muted-copy">
-            Open your spouse’s Gift Envelope first—all 24 letters and reflections unlock here for
-            printing on December 24th.
+            Write notes for your spouse or open their Gift Envelope to see your keepsake pages come
+            to life!
           </p>
-          <button type="button" className="primary-cta-btn" onClick={onGoToExchange}>
-            Open Spouse’s Gift
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  const { payload, reflections } = unlockedRecord;
-
-  if (!calendarEval.canOpenBook) {
-    return (
-      <section className="page-container no-print" aria-label="Keepsake Book Opens Dec 24">
-        <div className="card-surface empty-book-state">
-          <img
-            src="/assets/keepsake-book.png"
-            alt="Sealed Christmas Eve keepsake book"
-            className="empty-book-hero"
-          />
-          <span className="eyebrow-pill">
-            <Lock size={14} /> Opens Christmas Eve • December 24, {payload.year}
-          </span>
-          <h2 className="section-heading">Binding Your Memories...</h2>
-          <p className="muted-copy">
-            <strong>{summary.totalUnwrapped} of 24 letters</strong> opened •{' '}
-            <strong>{summary.reflectionsWritten} reflections</strong> saved. Ready to print on
-            December 24th!
-          </p>
-
-          <div className="book-lock-meta">
-            <CalendarClock size={18} />
-            <span>Today: {calendarEval.friendlyDateLabel}</span>
+          <div className="prep-dual-btns">
+            <button
+              type="button"
+              className="primary-cta-btn"
+              onClick={() => onJumpToStudioDay(1)}
+            >
+              <Feather size={17} /> Start Writing Notes
+            </button>
+            <button type="button" className="secondary-btn" onClick={onGoToExchange}>
+              Open Spouse’s Gift
+            </button>
           </div>
         </div>
       </section>
     );
   }
 
+  const isDraftMode = effectiveSource === 'draft';
+  const activePayload: GiftPayload = isDraftMode ? studioDraft : unlockedRecord!.payload;
+  const activeReflections: Record<number, RecipientReflection> = isDraftMode
+    ? {}
+    : unlockedRecord!.reflections;
+
+  // For received gifts BEFORE Dec 24: only show already-opened days so future December surprises stay unspoiled!
+  const visibleDays: DayEntry[] = isDraftMode
+    ? activePayload.days
+    : calendarEval.canOpenBook
+      ? activePayload.days
+      : activePayload.days.filter(
+          (d) => d.day <= calendarEval.maxUnlockedDay && Boolean(activeReflections[d.day])
+        );
+
   const dayPages: DayEntry[][] = [];
   if (edition === 'compact') {
-    for (let i = 0; i < payload.days.length; i += 2) {
-      dayPages.push(payload.days.slice(i, i + 2));
+    for (let i = 0; i < visibleDays.length; i += 2) {
+      dayPages.push(visibleDays.slice(i, i + 2));
     }
   } else {
-    for (const d of payload.days) {
+    for (const d of visibleDays) {
       dayPages.push([d]);
     }
   }
 
-  const totalPages = 1 + dayPages.length + 1;
+  const showFinalePage = isDraftMode || calendarEval.canOpenBook;
+  const totalPages = 1 + dayPages.length + (showFinalePage ? 1 : 0);
 
   return (
     <div className="keepsake-book-experience">
-      {/* Screen-Only Print Studio Controls */}
+      {/* Screen-Only Book Controls & Visibility Bar */}
       <section className="page-container no-print" aria-label="Book Print Controls">
         <div className="card-surface print-controls-card">
+          {/* Switcher when user has BOTH a received gift and their own draft */}
+          {unlockedRecord && hasAuthorDraft && (
+            <div className="book-source-switcher">
+              <button
+                type="button"
+                className={`mini-chip-btn ${effectiveSource === 'received' ? 'active' : ''}`}
+                onClick={() => setBookSource('received')}
+              >
+                <Gift size={13} /> From {unlockedRecord.payload.senderName}
+              </button>
+              <button
+                type="button"
+                className={`mini-chip-btn ${effectiveSource === 'draft' ? 'active' : ''}`}
+                onClick={() => setBookSource('draft')}
+              >
+                <Feather size={13} /> My Gift Draft ({studioWrittenCount}/24)
+              </button>
+            </div>
+          )}
+
           <div className="print-controls-header">
             <div>
               <span className="eyebrow-pill">
-                <BookOpen size={14} /> Christmas Eve Keepsake Ready • {totalPages} Pages
+                {isDraftMode ? (
+                  <>
+                    <Feather size={13} /> Author Book Preview • {studioWrittenCount}/24 Written
+                  </>
+                ) : calendarEval.canOpenBook ? (
+                  <>
+                    <BookOpen size={13} /> Ready to Print • {totalPages} Pages
+                  </>
+                ) : (
+                  <>
+                    <Lock size={13} /> {visibleDays.length}/24 Opened • Full Book Opens Dec 24
+                  </>
+                )}
               </span>
               <h2 className="section-heading">
-                {payload.year} All Our Love Book
+                {isDraftMode
+                  ? `Book Preview for ${activePayload.recipientName || 'Your Spouse'}`
+                  : `${activePayload.year} All Our Love Book`}
               </h2>
               <p className="muted-copy">
-                Print on 8.5&quot; × 11&quot; Letter paper or Save as PDF.
+                {isDraftMode
+                  ? 'Live preview of how your notes & photos print on 8.5" × 11" pages. Tap any open day below to jump straight to writing it!'
+                  : calendarEval.canOpenBook
+                    ? 'Print on 8.5" × 11" Letter paper or Save as PDF.'
+                    : 'Each note you open adds to your book below—all 24 pages unlock for printing on Christmas Eve!'}
               </p>
             </div>
-            <button
-              type="button"
-              className="primary-cta-btn"
-              onClick={() => window.print()}
-            >
-              <Printer size={18} /> Print / Save Keepsake Book
-            </button>
+
+            {(isDraftMode || calendarEval.canOpenBook) && (
+              <button
+                type="button"
+                className="primary-cta-btn"
+                onClick={() => window.print()}
+              >
+                <Printer size={18} /> Print / Save PDF
+              </button>
+            )}
           </div>
 
           <div className="print-options-bar">
             <fieldset className="segmented-fieldset">
-              <legend className="visually-hidden">Choose book layout edition</legend>
+              <legend className="visually-hidden">Book layout</legend>
               <div className="segmented-control">
                 <input
                   type="radio"
@@ -131,7 +198,7 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                   onChange={() => setEdition('compact')}
                 />
                 <label htmlFor="edition-compact" className="segment-label">
-                  Classic Booklet (2 Days / Page • 14 Pages)
+                  Classic (2 Days / Page)
                 </label>
 
                 <input
@@ -143,7 +210,7 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                   onChange={() => setEdition('deluxe')}
                 />
                 <label htmlFor="edition-deluxe" className="segment-label">
-                  Heirloom Scrapbook (1 Day / Page • 26 Pages)
+                  Scrapbook (1 Day / Page)
                 </label>
               </div>
             </fieldset>
@@ -156,7 +223,7 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                 onChange={(e) => setIncludeHandwritingLines(e.target.checked)}
               />
               <label htmlFor="handwriting-lines-toggle">
-                Include gentle ruled lines on un-journaled days for handwritten notes in pen
+                Include ruled lines for handwritten notes in pen
               </label>
             </div>
           </div>
@@ -180,31 +247,35 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
             </p>
 
             <div className="cover-couple-names">
-              <span>Written with all my love by {payload.senderName}</span>
-              <strong>for {payload.recipientName}</strong>
+              <span>Written with all my love by {activePayload.senderName || 'Your Spouse'}</span>
+              <strong>for {activePayload.recipientName || 'My Favorite Person'}</strong>
             </div>
 
-            {payload.relationshipMilestone && (
-              <p className="cover-milestone">“{payload.relationshipMilestone}”</p>
+            {activePayload.relationshipMilestone && (
+              <p className="cover-milestone">“{activePayload.relationshipMilestone}”</p>
             )}
 
             <div className="cover-stats-row">
               <div>
-                <strong>December 1–24, {payload.year}</strong>
+                <strong>December 1–24, {activePayload.year}</strong>
                 <span>Annual Tradition</span>
               </div>
               <div>
-                <strong>{summary.totalUnwrapped} of 24</strong>
-                <span>Letters Treasured</span>
+                <strong>
+                  {isDraftMode
+                    ? `${studioWrittenCount} of 24`
+                    : `${summary?.totalUnwrapped ?? 0} of 24`}
+                </strong>
+                <span>{isDraftMode ? 'Notes Written' : 'Letters Treasured'}</span>
               </div>
               <div>
-                <strong>{summary.reflectionsWritten}</strong>
-                <span>Shared Reflections</span>
+                <strong>{isDraftMode ? '24 Prompts' : summary?.reflectionsWritten ?? 0}</strong>
+                <span>{isDraftMode ? 'Guided Journey' : 'Reflections'}</span>
               </div>
             </div>
 
             <footer className="cover-footer">
-              Page 1 of {totalPages} • Bound on Christmas Eve, {payload.year}
+              Page 1 of {totalPages} • Christmas {activePayload.year}
             </footer>
           </div>
         </article>
@@ -220,9 +291,10 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
               }`}
             >
               <header className="sheet-running-header">
-                <span>All Our Love • Christmas {payload.year}</span>
+                <span>All Our Love • Christmas {activePayload.year}</span>
                 <span>
-                  {payload.senderName} &amp; {payload.recipientName}
+                  {activePayload.senderName || 'You'} &amp;{' '}
+                  {activePayload.recipientName || 'Your Spouse'}
                 </span>
               </header>
 
@@ -230,7 +302,13 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                 {entries.map((entry) => {
                   const ch = CHAPTERS.find((c) => c.id === entry.chapter);
                   const horizonLabel = HORIZON_META[entry.horizon ?? 'our_lifetime'].shortLabel;
-                  const refl = reflections[entry.day];
+                  const defaultHeadline =
+                    TWENTY_FOUR_GUIDES[entry.day - 1].options[entry.horizon ?? 'our_lifetime']
+                      .headlineIdea;
+                  const refl = activeReflections[entry.day];
+                  const isEntryWritten =
+                    entry.story.trim().length > 0 || Boolean(entry.photoJpegDataUrl);
+
                   return (
                     <section key={entry.day} className="printed-day-block">
                       <div className="printed-day-header">
@@ -240,12 +318,23 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                             {horizonLabel.toUpperCase()}
                           </span>
                           <h2 className="printed-day-headline">
-                            {entry.headline.trim() || `December ${entry.day}: Loving You`}
+                            {entry.headline.trim() || defaultHeadline}
                           </h2>
                         </div>
-                        {entry.memoryDateLabel && (
-                          <span className="printed-era-tag">{entry.memoryDateLabel}</span>
-                        )}
+                        <div className="printed-header-right">
+                          {entry.memoryDateLabel && (
+                            <span className="printed-era-tag">{entry.memoryDateLabel}</span>
+                          )}
+                          {isDraftMode && (
+                            <button
+                              type="button"
+                              className="draft-jump-pill no-print"
+                              onClick={() => onJumpToStudioDay(entry.day)}
+                            >
+                              <Edit3 size={12} /> {isEntryWritten ? 'Edit' : 'Write'}
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <p className="printed-prompt-line">“{entry.prompt}”</p>
@@ -268,11 +357,18 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                         )}
 
                         <div className="printed-story-prose">
-                          <p>
-                            {entry.story.trim() ||
-                              `A quiet December reminder of how deeply I treasure our life together.`}
-                          </p>
-                          <span className="printed-sender-sig">— {payload.senderName}</span>
+                          {entry.story.trim() ? (
+                            <p>{entry.story.trim()}</p>
+                          ) : (
+                            <p className="unwritten-placeholder-copy">
+                              {isDraftMode
+                                ? `(Waiting for your December ${entry.day} note—tap Write to add it!)`
+                                : `A cherished December reminder of our love.`}
+                            </p>
+                          )}
+                          <span className="printed-sender-sig">
+                            — {activePayload.senderName || 'With Love'}
+                          </span>
                         </div>
                       </div>
 
@@ -280,8 +376,8 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                         <div className="printed-reflection-box">
                           <div className="printed-reflection-header">
                             <strong>
-                              <Heart size={12} fill="currentColor" /> {payload.recipientName}’s
-                              Memory &amp; Heart Note
+                              <Heart size={12} fill="currentColor" />{' '}
+                              {activePayload.recipientName}’s Reflection
                             </strong>
                             {refl.mood && (
                               <span>
@@ -302,7 +398,9 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
                         </div>
                       ) : includeHandwritingLines ? (
                         <div className="printed-handwriting-box">
-                          <span>{payload.recipientName}’s Handwritten Reflection:</span>
+                          <span>
+                            {activePayload.recipientName || 'Partner'}’s Handwritten Reflection:
+                          </span>
                           <div className="ruled-line" />
                           <div className="ruled-line" />
                         </div>
@@ -323,49 +421,55 @@ export const KeepsakeBook: React.FC<KeepsakeBookProps> = ({
         })}
 
         {/* FINAL PAGE: Christmas Eve & Day 25 Closing Dedication */}
-        <article className="book-print-sheet book-finale-sheet">
-          <div className="book-ornate-frame finale-ornate-frame">
-            <span className="cover-top-ornament">✦ DECEMBER 24 &amp; 25 DEDICATION ✦</span>
-            <h2 className="finale-print-title">
-              {payload.day25.headline || `Merry Christmas, ${payload.recipientName}`}
-            </h2>
+        {showFinalePage && (
+          <article className="book-print-sheet book-finale-sheet">
+            <div className="book-ornate-frame finale-ornate-frame">
+              <span className="cover-top-ornament">✦ DECEMBER 24 &amp; 25 DEDICATION ✦</span>
+              <h2 className="finale-print-title">
+                {activePayload.day25.headline ||
+                  `Merry Christmas, ${activePayload.recipientName || 'My Love'}`}
+              </h2>
 
-            {payload.day25.photoJpegDataUrl && (
-              <figure className="printed-polaroid finale-printed-polaroid">
-                <img src={payload.day25.photoJpegDataUrl} alt="Christmas Dedication" />
-              </figure>
-            )}
+              {activePayload.day25.photoJpegDataUrl && (
+                <figure className="printed-polaroid finale-printed-polaroid">
+                  <img
+                    src={activePayload.day25.photoJpegDataUrl}
+                    alt="Christmas Dedication"
+                  />
+                </figure>
+              )}
 
-            <div className="finale-dedication-prose">
-              <p>
-                {payload.day25.dedicationLetter.trim() ||
-                  `Twenty-four December days down, and a lifetime of Decembers still ahead of us. Thank you for being my best friend, my favorite date, and my home.`}
-              </p>
+              <div className="finale-dedication-prose">
+                <p>
+                  {activePayload.day25.dedicationLetter.trim() ||
+                    `Twenty-four December days down, and a lifetime of Decembers still ahead of us. Thank you for being my best friend, my favorite date, and my home.`}
+                </p>
+              </div>
+
+              {activePayload.day25.christmasGiftClueOrPromise.trim() && (
+                <div className="printed-gift-certificate">
+                  <strong>The 25th Gift Promise</strong>
+                  <p>{activePayload.day25.christmasGiftClueOrPromise}</p>
+                </div>
+              )}
+
+              <div className="printed-signatures-grid">
+                <div className="sig-line-block">
+                  <div className="sig-line" />
+                  <span>{activePayload.senderName || 'Your Name'}</span>
+                </div>
+                <div className="sig-line-block">
+                  <div className="sig-line" />
+                  <span>{activePayload.recipientName || 'Spouse’s Name'}</span>
+                </div>
+              </div>
+
+              <footer className="cover-footer">
+                Page {totalPages} of {totalPages} • All Our Love • {activePayload.year}
+              </footer>
             </div>
-
-            {payload.day25.christmasGiftClueOrPromise.trim() && (
-              <div className="printed-gift-certificate">
-                <strong>The 25th Gift Promise</strong>
-                <p>{payload.day25.christmasGiftClueOrPromise}</p>
-              </div>
-            )}
-
-            <div className="printed-signatures-grid">
-              <div className="sig-line-block">
-                <div className="sig-line" />
-                <span>{payload.senderName}</span>
-              </div>
-              <div className="sig-line-block">
-                <div className="sig-line" />
-                <span>{payload.recipientName}</span>
-              </div>
-            </div>
-
-            <footer className="cover-footer">
-              Page {totalPages} of {totalPages} • All Our Love Tradition • {payload.year}
-            </footer>
-          </div>
-        </article>
+          </article>
+        )}
       </div>
     </div>
   );

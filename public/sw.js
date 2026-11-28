@@ -1,5 +1,5 @@
-// All Our Love PWA Service Worker — Offline-ready Advent Journey & Keepsake Book
-const CACHE_NAME = 'all-our-love-cache-v2';
+// All Our Love PWA Service Worker — Network-First for fresh updates + Offline Cache Fallback
+const CACHE_NAME = 'all-our-love-cache-v3';
 
 const CORE_ASSETS = [
   '/',
@@ -20,9 +20,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(CORE_ASSETS).catch((err) => {
-        console.debug('Pre-caching partial assets warning:', err);
-      });
+      return cache.addAll(CORE_ASSETS).catch(() => {});
     }).then(() => self.skipWaiting())
   );
 });
@@ -31,11 +29,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
+        keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : Promise.resolve()))
       );
     }).then(() => self.clients.claim())
   );
@@ -49,26 +43,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => {
-        return caches.match('/index.html') || caches.match('/');
-      })
-    );
-    return;
-  }
-
+  // Network-First for HTML, JS, and CSS so new deployments appear immediately
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const fetchPromise = fetch(request).then((networkResponse) => {
+    fetch(request)
+      .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }
         return networkResponse;
-      }).catch(() => null);
-
-      return cachedResponse || fetchPromise;
-    })
+      })
+      .catch(() => caches.match(request).then((cached) => cached || caches.match('/index.html')))
   );
 });

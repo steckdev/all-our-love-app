@@ -501,6 +501,14 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
 
       <DayUnwrapModal
         dayEntry={activeDayModal}
+        maxUnlockedDay={calendarEval.maxUnlockedDay}
+        onNavigateDay={(targetDay) => {
+          const found = payload.days[targetDay - 1];
+          if (found && found.day <= calendarEval.maxUnlockedDay) {
+            setActiveDayModal(found);
+            playChime('tap', muted);
+          }
+        }}
         senderName={payload.senderName}
         recipientName={payload.recipientName}
         existingReflection={
