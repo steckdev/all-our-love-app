@@ -144,13 +144,47 @@ body {
   background: radial-gradient(circle, rgba(16, 185, 129, 0.36) 0%, transparent 70%);
 }
 
-/* Foreground Snow Canopy — gently drifts IN FRONT OF cards & artwork across the entire page */
+/* Foreground Snow Canopy — Bright in top 1/3, noticeably dimmer at 1/3, nearly vanished by 3/3 */
+.snow-layer-fade,
 .foreground-snow-canopy {
   position: fixed;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  transition: opacity 0.45s ease;
+  /* Vertical gradient mask concentrates snow in top 1/3 and fades bottom 2/3 to near-zero */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.86) 24%,
+    rgba(0, 0, 0, 0.24) 35%,
+    rgba(0, 0, 0, 0.09) 66%,
+    rgba(0, 0, 0, 0.015) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.86) 24%,
+    rgba(0, 0, 0, 0.24) 35%,
+    rgba(0, 0, 0, 0.09) 66%,
+    rgba(0, 0, 0, 0.015) 92%,
+    transparent 100%
+  );
+}
+
+.foreground-snow-canopy {
   z-index: 42;
+}
+
+.snow-layer-fade.is-hidden,
+.foreground-snow-canopy.is-hidden {
+  opacity: 0;
+}
+
+.snow-layer-fade.is-visible,
+.foreground-snow-canopy.is-visible {
+  opacity: 1;
 }
 
 .snow-particle {
@@ -159,7 +193,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  will-change: transform;
+  will-change: transform, opacity;
   @media (prefers-reduced-motion: no-preference) {
     animation-name: winterSnowfall;
     animation-timing-function: linear;
@@ -171,12 +205,12 @@ body {
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(254, 243, 199, 0.35) 60%,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(254, 243, 199, 0.3) 60%,
     transparent 100%
   );
   filter: blur(0.6px);
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .foreground-puff {
@@ -184,31 +218,26 @@ body {
   background: radial-gradient(
     circle,
     #ffffff 0%,
-    rgba(255, 250, 245, 0.85) 50%,
+    rgba(255, 250, 245, 0.82) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   box-shadow:
-    0 1px 4px rgba(18, 6, 12, 0.45),
-    0 0 8px rgba(255, 255, 255, 0.65);
-  opacity: var(--snow-opacity, 0.8);
+    0 1px 4px rgba(18, 6, 12, 0.4),
+    0 0 7px rgba(255, 255, 255, 0.55);
+  opacity: var(--snow-opacity, 0.78);
 }
 
 .foreground-crystal {
   color: #ffffff;
-  /* Dual halo keeps crystal flakes clearly visible over both dark velvet AND bright cream/artwork */
   filter:
-    drop-shadow(0 1px 3px rgba(20, 6, 14, 0.65))
-    drop-shadow(0 0 7px rgba(255, 255, 255, 0.55));
-  opacity: var(--snow-opacity, 0.88);
-}
-
-.snow-paused .snow-particle {
-  animation-play-state: paused !important;
+    drop-shadow(0 1px 3px rgba(20, 6, 14, 0.6))
+    drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+  opacity: var(--snow-opacity, 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .foreground-snow-canopy,
-  .midground-flake {
+  .snow-layer-fade {
     display: none;
   }
 }
@@ -216,18 +245,27 @@ body {
 @keyframes winterSnowfall {
   0% {
     transform: translate3d(0, -4vh, 0) rotate(0deg);
+    opacity: var(--snow-opacity, 0.85);
   }
-  25% {
-    transform: translate3d(calc(var(--snow-drift, 20px) * 0.6), 24vh, 0) rotate(90deg);
+  26% {
+    transform: translate3d(calc(var(--snow-drift, 20px) * 0.6), 26vh, 0) rotate(90deg);
+    opacity: calc(var(--snow-opacity, 0.85) * 0.85);
   }
-  50% {
-    transform: translate3d(calc(var(--snow-drift, 20px) * -0.4), 52vh, 0) rotate(180deg);
+  36% {
+    transform: translate3d(calc(var(--snow-drift, 20px) * 0.2), 36vh, 0) rotate(130deg);
+    opacity: calc(var(--snow-opacity, 0.85) * 0.32);
   }
-  75% {
-    transform: translate3d(var(--snow-drift, 20px), 80vh, 0) rotate(270deg);
+  68% {
+    transform: translate3d(calc(var(--snow-drift, 20px) * -0.4), 68vh, 0) rotate(240deg);
+    opacity: calc(var(--snow-opacity, 0.85) * 0.12);
+  }
+  96% {
+    transform: translate3d(calc(var(--snow-drift, 20px) * 0.2), 98vh, 0) rotate(345deg);
+    opacity: 0.02;
   }
   100% {
-    transform: translate3d(calc(var(--snow-drift, 20px) * 0.25), 108vh, 0) rotate(360deg);
+    transform: translate3d(calc(var(--snow-drift, 20px) * 0.25), 104vh, 0) rotate(360deg);
+    opacity: 0;
   }
 }
 
@@ -962,6 +1000,7 @@ textarea:user-invalid {
   );
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   justify-content: flex-end;
   padding: 1.2rem;
 }

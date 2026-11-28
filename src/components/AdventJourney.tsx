@@ -131,7 +131,7 @@ export const AdventJourney: React.FC<AdventJourneyProps> = ({
                   : 'Couples Christmas Tradition'}
               </span>
               <h2 className="hero-display-title">
-                {isPreDecember ? 'Wrap 24 Days of Love' : 'Keep Dating Your Spouse'}
+                {isPreDecember ? 'Wrap 24 Days of Love' : 'A Christmas Love Story for Two'}
               </h2>
             </div>
           </div>

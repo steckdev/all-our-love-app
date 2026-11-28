@@ -1,4 +1,4 @@
-# All Our Love — 25 Days of Dating My Spouse
+# All Our Love — 25 Days of Love & Memories
 
 An annual Christmas Advent web app (PWA) for spouses and long-term partners—inspired by *All For Love*—designed to celebrate cherished memories from **this past year** and **across your entire lifetime together**, culminating in a printable Christmas Eve Keepsake Book.
 

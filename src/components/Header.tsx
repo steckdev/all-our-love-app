@@ -17,7 +17,7 @@ interface HeaderProps {
   onSelectTab: (tab: AppTab) => void;
   muted: boolean;
   onToggleMute: () => void;
-  snowPaused: boolean;
+  snowActive: boolean;
   onToggleSnow: () => void;
   onOpenHelp: () => void;
   hasActiveGift: boolean;
@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   muted,
   onToggleMute,
-  snowPaused,
+  snowActive,
   onToggleSnow,
   onOpenHelp,
   hasActiveGift,
@@ -47,7 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
             <img src="/assets/app-icon.png" alt="" className="brand-icon-img" />
             <div className="brand-titles">
               <span className="brand-name">All Our Love</span>
-              <span className="brand-tagline">25 Days of Dating My Spouse</span>
+              <span className="brand-tagline">25 Days of Love &amp; Memories</span>
             </div>
           </button>
 
@@ -65,10 +65,10 @@ export const Header: React.FC<HeaderProps> = ({
             )}
             <button
               type="button"
-              className={`icon-circle-btn ${!snowPaused ? 'snow-active-btn' : ''}`}
+              className={`icon-circle-btn ${snowActive ? 'snow-active-btn' : ''}`}
               onClick={onToggleSnow}
-              aria-label={snowPaused ? 'Resume snowfall' : 'Pause snowfall'}
-              title={snowPaused ? 'Resume snowfall' : 'Pause snowfall'}
+              aria-label={snowActive ? 'Hide snowfall' : 'Show snowfall'}
+              title={snowActive ? 'Hide snowfall' : 'Show snowfall'}
             >
               <Snowflake size={17} />
             </button>

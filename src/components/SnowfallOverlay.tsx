@@ -11,43 +11,35 @@ interface SnowflakeSpec {
   crystal: boolean;
 }
 
-// Negative animation delays ensure snowflakes are already distributed from top to bottom on initial render!
+// Negative animation delays distribute snowflakes naturally across their path on load
 const FOREGROUND_FLAKES: SnowflakeSpec[] = [
-  { id: 1, left: '3%', size: 15, duration: '15s', delay: '-2.1s', driftX: '28px', opacity: 0.9, crystal: true },
-  { id: 2, left: '7%', size: 7, duration: '12s', delay: '-8.4s', driftX: '-18px', opacity: 0.78, crystal: false },
-  { id: 3, left: '11%', size: 12, duration: '17s', delay: '-5.2s', driftX: '22px', opacity: 0.85, crystal: true },
-  { id: 4, left: '15%', size: 6, duration: '13s', delay: '-11.0s', driftX: '-14px', opacity: 0.72, crystal: false },
-  { id: 5, left: '19%', size: 17, duration: '19s', delay: '-3.7s', driftX: '34px', opacity: 0.92, crystal: true },
-  { id: 6, left: '23%', size: 8, duration: '14s', delay: '-9.6s', driftX: '-24px', opacity: 0.8, crystal: false },
-  { id: 7, left: '28%', size: 13, duration: '16s', delay: '-1.3s', driftX: '20px', opacity: 0.86, crystal: true },
-  { id: 8, left: '32%', size: 6, duration: '11.5s', delay: '-6.8s', driftX: '-16px', opacity: 0.74, crystal: false },
-  { id: 9, left: '36%', size: 15, duration: '18s', delay: '-14.2s', driftX: '30px', opacity: 0.88, crystal: true },
-  { id: 10, left: '41%', size: 9, duration: '13.5s', delay: '-4.5s', driftX: '-22px', opacity: 0.82, crystal: false },
-  { id: 11, left: '45%', size: 14, duration: '16.5s', delay: '-10.3s', driftX: '26px', opacity: 0.88, crystal: true },
-  { id: 12, left: '49%', size: 7, duration: '12.5s', delay: '-2.9s', driftX: '-18px', opacity: 0.75, crystal: false },
-  { id: 13, left: '54%', size: 18, duration: '20s', delay: '-7.7s', driftX: '32px', opacity: 0.92, crystal: true },
-  { id: 14, left: '58%', size: 8, duration: '14.5s', delay: '-12.6s', driftX: '-20px', opacity: 0.78, crystal: false },
-  { id: 15, left: '63%', size: 13, duration: '15.5s', delay: '-0.8s', driftX: '24px', opacity: 0.86, crystal: true },
-  { id: 16, left: '67%', size: 6, duration: '11.8s', delay: '-5.9s', driftX: '-15px', opacity: 0.72, crystal: false },
-  { id: 17, left: '72%', size: 16, duration: '18.5s', delay: '-13.4s', driftX: '28px', opacity: 0.9, crystal: true },
-  { id: 18, left: '76%', size: 9, duration: '13.2s', delay: '-3.2s', driftX: '-25px', opacity: 0.8, crystal: false },
-  { id: 19, left: '81%', size: 14, duration: '16.8s', delay: '-9.1s', driftX: '22px', opacity: 0.87, crystal: true },
-  { id: 20, left: '85%', size: 7, duration: '12.2s', delay: '-6.4s', driftX: '-18px', opacity: 0.76, crystal: false },
-  { id: 21, left: '90%', size: 15, duration: '17.4s', delay: '-15.0s', driftX: '26px', opacity: 0.89, crystal: true },
-  { id: 22, left: '94%', size: 8, duration: '13.8s', delay: '-4.0s', driftX: '-20px', opacity: 0.78, crystal: false },
-  { id: 23, left: '97%', size: 12, duration: '16.2s', delay: '-11.5s', driftX: '-24px', opacity: 0.84, crystal: true },
+  { id: 1, left: '4%', size: 14, duration: '15s', delay: '-2.1s', driftX: '26px', opacity: 0.86, crystal: true },
+  { id: 2, left: '9%', size: 7, duration: '12s', delay: '-8.4s', driftX: '-16px', opacity: 0.72, crystal: false },
+  { id: 3, left: '14%', size: 12, duration: '17s', delay: '-5.2s', driftX: '20px', opacity: 0.8, crystal: true },
+  { id: 4, left: '19%', size: 6, duration: '13s', delay: '-11.0s', driftX: '-14px', opacity: 0.68, crystal: false },
+  { id: 5, left: '25%', size: 16, duration: '19s', delay: '-3.7s', driftX: '30px', opacity: 0.88, crystal: true },
+  { id: 6, left: '31%', size: 7, duration: '14s', delay: '-9.6s', driftX: '-22px', opacity: 0.74, crystal: false },
+  { id: 7, left: '37%', size: 13, duration: '16s', delay: '-1.3s', driftX: '18px', opacity: 0.82, crystal: true },
+  { id: 8, left: '43%', size: 6, duration: '11.5s', delay: '-6.8s', driftX: '-16px', opacity: 0.68, crystal: false },
+  { id: 9, left: '49%', size: 15, duration: '18s', delay: '-14.2s', driftX: '28px', opacity: 0.84, crystal: true },
+  { id: 10, left: '55%', size: 8, duration: '13.5s', delay: '-4.5s', driftX: '-20px', opacity: 0.74, crystal: false },
+  { id: 11, left: '61%', size: 13, duration: '16.5s', delay: '-10.3s', driftX: '24px', opacity: 0.82, crystal: true },
+  { id: 12, left: '67%', size: 7, duration: '12.5s', delay: '-2.9s', driftX: '-18px', opacity: 0.7, crystal: false },
+  { id: 13, left: '73%', size: 16, duration: '20s', delay: '-7.7s', driftX: '28px', opacity: 0.88, crystal: true },
+  { id: 14, left: '79%', size: 7, duration: '14.5s', delay: '-12.6s', driftX: '-18px', opacity: 0.72, crystal: false },
+  { id: 15, left: '85%', size: 13, duration: '15.5s', delay: '-0.8s', driftX: '22px', opacity: 0.82, crystal: true },
+  { id: 16, left: '91%', size: 7, duration: '12.8s', delay: '-6.4s', driftX: '-16px', opacity: 0.72, crystal: false },
+  { id: 17, left: '96%', size: 12, duration: '16.4s', delay: '-11.5s', driftX: '-22px', opacity: 0.8, crystal: true },
 ];
 
 const MIDGROUND_FLAKES = [
-  { id: 101, left: '5%', size: 8, duration: '21s', delay: '-4s', driftX: '18px' },
-  { id: 102, left: '14%', size: 10, duration: '24s', delay: '-13s', driftX: '-20px' },
-  { id: 103, left: '25%', size: 7, duration: '19s', delay: '-7s', driftX: '16px' },
-  { id: 104, left: '35%', size: 11, duration: '26s', delay: '-18s', driftX: '-22px' },
-  { id: 105, left: '47%', size: 8, duration: '22s', delay: '-2s', driftX: '20px' },
-  { id: 106, left: '59%', size: 10, duration: '25s', delay: '-15s', driftX: '-18px' },
-  { id: 107, left: '70%', size: 7, duration: '20s', delay: '-9s', driftX: '15px' },
-  { id: 108, left: '82%', size: 11, duration: '23s', delay: '-11s', driftX: '-24px' },
-  { id: 109, left: '93%', size: 8, duration: '21s', delay: '-6s', driftX: '16px' },
+  { id: 101, left: '6%', size: 8, duration: '21s', delay: '-4s', driftX: '18px' },
+  { id: 102, left: '18%', size: 9, duration: '24s', delay: '-13s', driftX: '-20px' },
+  { id: 103, left: '32%', size: 7, duration: '19s', delay: '-7s', driftX: '16px' },
+  { id: 104, left: '48%', size: 10, duration: '25s', delay: '-16s', driftX: '-22px' },
+  { id: 105, left: '64%', size: 8, duration: '22s', delay: '-2s', driftX: '20px' },
+  { id: 106, left: '78%', size: 9, duration: '23s', delay: '-11s', driftX: '-18px' },
+  { id: 107, left: '92%', size: 8, duration: '21s', delay: '-6s', driftX: '16px' },
 ];
 
 const CrystalFlakeSvg: React.FC<{ size: number }> = ({ size }) => (
@@ -75,42 +67,41 @@ const CrystalFlakeSvg: React.FC<{ size: number }> = ({ size }) => (
 );
 
 interface SnowfallOverlayProps {
-  paused: boolean;
+  visible: boolean;
 }
 
-export const SnowfallOverlay: React.FC<SnowfallOverlayProps> = ({ paused }) => {
+export const SnowfallOverlay: React.FC<SnowfallOverlayProps> = ({ visible }) => {
   return (
     <>
-      {/* Ambient Liquid-Glass Aurora & Midground Snow (Refracts behind Apple frosted glass cards) */}
-      <div
-        className={`liquid-aurora-backdrop no-print ${paused ? 'snow-paused' : ''}`}
-        aria-hidden="true"
-      >
+      {/* Ambient Liquid-Glass Aurora & Midground Snow */}
+      <div className="liquid-aurora-backdrop no-print" aria-hidden="true">
         <div className="aurora-orb orb-crimson" />
         <div className="aurora-orb orb-amber" />
         <div className="aurora-orb orb-pine" />
 
-        {MIDGROUND_FLAKES.map((f) => (
-          <span
-            key={f.id}
-            className="snow-particle midground-flake"
-            style={
-              {
-                left: f.left,
-                width: `${f.size}px`,
-                height: `${f.size}px`,
-                animationDuration: f.duration,
-                animationDelay: f.delay,
-                '--snow-drift': f.driftX,
-              } as React.CSSProperties
-            }
-          />
-        ))}
+        <div className={`snow-layer-fade ${visible ? 'is-visible' : 'is-hidden'}`}>
+          {MIDGROUND_FLAKES.map((f) => (
+            <span
+              key={f.id}
+              className="snow-particle midground-flake"
+              style={
+                {
+                  left: f.left,
+                  width: `${f.size}px`,
+                  height: `${f.size}px`,
+                  animationDuration: f.duration,
+                  animationDelay: f.delay,
+                  '--snow-drift': f.driftX,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
       </div>
 
-      {/* Crisp Foreground Winter Snowfall Drifting Gently Across the Entire Viewport */}
+      {/* Foreground Snowfall — Concentrated in top 1/3, dim at 1/3, nearly vanished by bottom */}
       <div
-        className={`foreground-snow-canopy no-print ${paused ? 'snow-paused' : ''}`}
+        className={`foreground-snow-canopy no-print ${visible ? 'is-visible' : 'is-hidden'}`}
         aria-hidden="true"
       >
         {FOREGROUND_FLAKES.map((flake) => (

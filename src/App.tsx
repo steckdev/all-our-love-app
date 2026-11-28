@@ -53,9 +53,10 @@ export const App: React.FC = () => {
   const [calendarEval, setCalendarEval] = useState<CalendarEvaluation | null>(null);
   const [urlOverrideDate, setUrlOverrideDate] = useState<string | null>(null);
 
-  // UI modals & preferences
+  // UI modals & preferences (Snow is ON for browsing tabs, OFF by default in Write Letters unless enabled!)
   const [muted, setMuted] = useState(false);
-  const [snowPaused, setSnowPaused] = useState(false);
+  const [snowOnGeneral, setSnowOnGeneral] = useState(true);
+  const [snowOnStudio, setSnowOnStudio] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isSwitchGiftModalOpen, setIsSwitchGiftModalOpen] = useState(false);
 
@@ -241,17 +242,26 @@ export const App: React.FC = () => {
     );
   }
 
+  const isSnowVisible = activeTab === 'studio' ? snowOnStudio : snowOnGeneral;
+  const handleToggleSnow = () => {
+    if (activeTab === 'studio') {
+      setSnowOnStudio((v) => !v);
+    } else {
+      setSnowOnGeneral((v) => !v);
+    }
+  };
+
   return (
     <div className="aol-app-shell">
-      <SnowfallOverlay paused={snowPaused} />
+      <SnowfallOverlay visible={isSnowVisible} />
 
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         muted={muted}
         onToggleMute={() => setMuted((m) => !m)}
-        snowPaused={snowPaused}
-        onToggleSnow={() => setSnowPaused((p) => !p)}
+        snowActive={isSnowVisible}
+        onToggleSnow={handleToggleSnow}
         onOpenHelp={() => setIsHelpOpen(true)}
         hasActiveGift={Boolean(unlockedRecord)}
         onSwitchGift={() => setIsSwitchGiftModalOpen(true)}

@@ -202,7 +202,7 @@ export const GiftExchange: React.FC<GiftExchangeProps> = ({
           />
           <div className="exchange-art-overlay">
             <span className="eyebrow-pill">
-              <Heart size={14} fill="currentColor" /> Phone to Phone
+              <Heart size={14} fill="currentColor" /> Heart to Heart
             </span>
             <h2 className="section-heading">Share &amp; Open Your Gift</h2>
           </div>
